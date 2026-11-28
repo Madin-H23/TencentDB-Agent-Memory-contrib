@@ -14,6 +14,7 @@ import type { IMemoryStore, IsolationFilter, L1SearchResult } from "../store/typ
 import { hasClientEmbedding, type EmbeddingService } from "../store/embedding.js";
 import type { Logger } from "../types.js";
 import { recallL1Candidates } from "./l1-candidate-recall.js";
+import { hasNativeL1Hybrid } from "./native-hybrid.js";
 
 // ============================
 // Types
@@ -61,14 +62,6 @@ function toSearchItem(r: L1SearchResult): MemorySearchResultItem {
     created_at: r.timestamp_start,
     updated_at: r.timestamp_end,
   };
-}
-
-function hasNativeL1Hybrid(store: IMemoryStore): boolean {
-  return (
-    typeof store.getCapabilities === "function" &&
-    !!store.getCapabilities().nativeHybridSearch &&
-    typeof store.searchL1Hybrid === "function"
-  );
 }
 
 // ============================

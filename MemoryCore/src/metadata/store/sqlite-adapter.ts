@@ -7,7 +7,6 @@
  * 表前缀 `meta_`，与内核已有 entity_* / l0 / l1 表隔离。
  */
 
-import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import type { DatabaseSync, SQLInputValue } from "node:sqlite";
@@ -72,11 +71,7 @@ import type {
 import { DEFAULT_PAGINATION } from "../pagination.js";
 import { buildChatMemoryAssetId } from "../utils/chat-memory-asset.js";
 import { DuplicateUserKeyError } from "./interface.js";
-
-const require = createRequire(import.meta.url);
-function requireNodeSqlite(): typeof import("node:sqlite") {
-  return require("node:sqlite") as typeof import("node:sqlite");
-}
+import { requireNodeSqlite } from "../../utils/node-sqlite.js";
 
 function nowIso(): string {
   return new Date().toISOString();

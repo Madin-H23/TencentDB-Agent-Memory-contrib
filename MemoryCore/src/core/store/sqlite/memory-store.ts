@@ -27,6 +27,7 @@ import path from "node:path";
 import type { DatabaseSync, StatementSync, SQLInputValue } from "node:sqlite";
 import type { MemoryRecord } from "../../record/l1-writer.js";
 import { fingerprintOf } from "../../../utils/fingerprint.js";
+import { requireNodeSqlite } from "../../../utils/node-sqlite.js";
 import type { EmbeddingProviderInfo } from "../embedding.js";
 import type {
   IMemoryStore,
@@ -154,12 +155,8 @@ export interface VectorStoreInitResult {
   reason?: string;
 }
 
-// Use createRequire to load the experimental node:sqlite module
+// createRequire 保留：sqlite-vec 等扩展模块仍需从本文件位置加载
 const require = createRequire(import.meta.url);
-
-function requireNodeSqlite(): typeof import("node:sqlite") {
-  return require("node:sqlite") as typeof import("node:sqlite");
-}
 
 // ============================
 // FTS5 / keyword helpers

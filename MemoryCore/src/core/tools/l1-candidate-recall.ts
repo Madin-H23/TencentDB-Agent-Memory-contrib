@@ -11,6 +11,7 @@
 
 import type { IMemoryStore, IsolationFilter, L1FtsResult, L1SearchResult } from "../store/types.js";
 import { buildFtsQuery } from "../store/tokenize.js";
+import { hasNativeL1Hybrid } from "./native-hybrid.js";
 import { hasClientEmbedding, type EmbeddingService } from "../store/embedding.js";
 import type { Logger } from "../types.js";
 
@@ -119,14 +120,6 @@ export async function recallL1Candidates(
   }
 
   return { hits: ftsOk ? ftsHits : vecHits, strategy };
-}
-
-function hasNativeL1Hybrid(store: IMemoryStore): boolean {
-  return (
-    typeof store.getCapabilities === "function" &&
-    !!store.getCapabilities().nativeHybridSearch &&
-    typeof store.searchL1Hybrid === "function"
-  );
 }
 
 function toL1Hit(r: L1SearchResult | L1FtsResult): L1SearchResult {
