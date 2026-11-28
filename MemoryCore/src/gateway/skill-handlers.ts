@@ -22,9 +22,10 @@
 
 import { randomUUID } from "node:crypto";
 
-import { ZodError } from "zod";
+import type { ZodError } from "zod";
 
 import { errorEnvelope, successEnvelope } from "./v2-router.js";
+import { formatZodErr } from "./zod-error-format.js";
 import {
   createRequestSchema,
   updateRequestSchema,
@@ -186,10 +187,6 @@ function mapCoreError(e: unknown, requestId: string, deps?: SkillRouterDeps, met
     return errorEnvelope(code, e.message, requestId);
   }
   return errorEnvelope(50001, (e as Error).message ?? "internal error", requestId);
-}
-
-function formatZodErr(err: ZodError): string {
-  return err.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
 }
 
 // ═════════════════════════════════════════════════════════════════════

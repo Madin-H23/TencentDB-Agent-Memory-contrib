@@ -1,6 +1,5 @@
-import type { ZodError } from "zod";
-
 import { errorEnvelope, successEnvelope } from "./v2-router.js";
+import { formatZodErrWithRequestFallback as formatZodErr } from "./zod-error-format.js";
 import type { ApiResponseEnvelope, V2AuthContext } from "./v2-schemas.js";
 import type { IMemoryStore } from "../core/store/types.js";
 import type { StorageAdapter } from "../core/storage/adapter.js";
@@ -10,10 +9,6 @@ import { memoryGenerationLogGetSchema, memoryGenerationLogListSchema } from "./m
 interface GenerationLogDeps {
   getStore?: () => IMemoryStore | undefined;
   getStorage?: () => StorageAdapter | undefined;
-}
-
-function formatZodErr(error: ZodError): string {
-  return error.issues.map((issue) => `${issue.path.join(".") || "request"}: ${issue.message}`).join("; ");
 }
 
 async function handleList(body: unknown, auth: V2AuthContext, requestId: string, rawDeps: unknown): Promise<ApiResponseEnvelope> {

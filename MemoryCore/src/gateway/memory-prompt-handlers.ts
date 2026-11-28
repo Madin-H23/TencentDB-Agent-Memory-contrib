@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import type { ZodError } from "zod";
 
 import { errorEnvelope, successEnvelope } from "./v2-router.js";
+import { formatZodErrWithRequestFallback as formatZodErr } from "./zod-error-format.js";
 import type { ApiResponseEnvelope, V2AuthContext } from "./v2-schemas.js";
 import type { IMemoryStore } from "../core/store/types.js";
 import {
@@ -21,10 +21,6 @@ import {
   memoryPromptSetSchema,
   memoryPromptUpdateSchema,
 } from "./memory-prompt-schemas.js";
-
-function formatZodErr(error: ZodError): string {
-  return error.issues.map((issue) => `${issue.path.join(".") || "request"}: ${issue.message}`).join("; ");
-}
 
 type PromptDeps = {
   getStore?: () => IMemoryStore | undefined;

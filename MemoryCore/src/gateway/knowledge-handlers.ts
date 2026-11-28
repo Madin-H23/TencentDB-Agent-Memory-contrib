@@ -17,9 +17,8 @@
  * strict-isolation triad check since knowledge is management-plane.
  */
 
-import { ZodError } from "zod";
-
 import { errorEnvelope, successEnvelope } from "./v2-router.js";
+import { formatZodErr } from "./zod-error-format.js";
 import {
   knowledgeCreateRequestSchema,
   knowledgeGetRequestSchema,
@@ -29,10 +28,6 @@ import {
 } from "./knowledge-schemas.js";
 import type { ApiResponseEnvelope, V2AuthContext } from "./v2-schemas.js";
 import type { KnowledgeEntity, KnowledgeListResult, BatchDeleteResult } from "../core/store/types.js";
-
-function formatZodErr(err: ZodError): string {
-  return err.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
-}
 
 // ── EntityStore access (same pattern as v2-router.ts) ──
 
