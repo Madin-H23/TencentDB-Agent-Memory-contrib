@@ -18,7 +18,7 @@
 
 import type { IMetadataStore } from "../store/interface.js";
 import type { MetadataService } from "./metadata-service.js";
-import { MetadataError } from "./metadata-service.js";
+import { MetadataError } from "./errors.js";
 import {
   DEFAULT_TASK_SENTINEL,
   type UserSessionDefaultEntity,

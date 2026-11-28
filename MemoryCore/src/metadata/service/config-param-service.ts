@@ -19,7 +19,7 @@ import {
   isModuleGlobalOnly,
   isUserWritable,
 } from "../config/param-registry.js";
-import { MetadataError } from "./metadata-service.js";
+import { MetadataError } from "./errors.js";
 
 // ── 缓存 ──
 

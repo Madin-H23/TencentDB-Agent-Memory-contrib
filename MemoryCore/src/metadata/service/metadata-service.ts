@@ -13,10 +13,12 @@
  */
 
 import { DuplicateUserKeyError, type IMetadataStore } from "../store/interface.js";
-// UserSessionDefaultService (v3.3): 值 import, 用于 MetadataService.userSessionDefault
-// 懒初始化。循环 import 风险: 该 service 回头 import MetadataError (值) + MetadataService
-// (类型), MetadataError 是本模块的 class, 顶层 class 声明在 import 之前已完成 hoisting,
-// 真实实例化只发生在 Router 调用时, 届时所有模块已完成初始化, 不会 ReferenceError。
+// 架构降熵 B02：MetadataError 抽到 errors.ts 断运行时环；此处 import 供本模块内部 throw/instanceof，
+// 并以 re-export 保持对外导入契约不变（gateway/router 仍从本模块引该类）。
+import { MetadataError } from "./errors.js";
+export { MetadataError } from "./errors.js";
+// UserSessionDefaultService (v3.3): 值 import, 用于 MetadataService.userSessionDefault 懒初始化。
+// 内部 service 已从 errors.ts 引 MetadataError，不再反引本模块，运行时环已断。
 import { UserSessionDefaultService as UserSessionDefaultServiceCtor } from "./user-session-default-service.js";
 import {
   checkPermission,
@@ -135,22 +137,6 @@ const DEFAULT_AGENT_METADATA_JSON = JSON.stringify({
     rules_prompt: DEFAULT_AGENT_RULES_PROMPT,
   },
 });
-
-/** 业务校验错误，带可映射到 HTTP 状态的 code。 */
-export class MetadataError extends Error {
-  constructor(
-    public readonly code: string,
-    message: string,
-    /**
-     * 可选:结构化 detail,会带进 envelope response 供前端渲染
-     * (如 AGENTS_OVERLAP 的 conflict_groups 列表, DEFAULT_GROUP_IMMUTABLE_FIELDS 的 rejected_fields)。
-     */
-    public readonly detail?: Record<string, unknown>,
-  ) {
-    super(message);
-    this.name = "MetadataError";
-  }
-}
 
 /**
  * 清空某个 (team, agent) 的 chat_memory 内容（L0/L1/L2/L3 + 向量 + 文件）。
@@ -317,8 +303,8 @@ export class MetadataService {
   // 用户级 session 默认 (team, agent, task) 三元组。
   //
   // 懒初始化: UserSessionDefaultService 自包含 (只依赖 store + 本 metaService),
-  // 不需要外部装配。首次访问 .userSessionDefault 时才创建 —— 避免构造期触发
-  // 循环 import 执行序问题 (该 service 内部 import { MetadataError } 回本模块)。
+  // 不需要外部装配。首次访问 .userSessionDefault 时才创建 —— 保持懒初始化
+  // 语义（MetadataError 已抽到 errors.ts，运行时环已断，此处不再涉及 import 执行序）。
   get userSessionDefault(): import("./user-session-default-service.js").IUserSessionDefaultService {
     if (!this._userSessionDefault) {
       this._userSessionDefault = new (UserSessionDefaultServiceCtor as unknown as new (
