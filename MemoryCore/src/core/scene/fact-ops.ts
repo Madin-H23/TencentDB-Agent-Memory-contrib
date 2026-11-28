@@ -11,6 +11,7 @@
 
 
 import type { SupersedePair } from "./scene-supersede.js";
+import { fnv1aHex } from "../../utils/fnv1a.js";
 export type FactOpKind = "add" | "update" | "delete" | "noop";
 
 export interface FactOp {
@@ -198,16 +199,6 @@ export function parseJudgeResponse(text: string): JudgeVerdict {
   return "unknown";
 }
 
-/** FNV-1a 32bit 短哈希（稳定、非加密——仅作 delta 判定键）。 */
-function fnv1a(s: string): string {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
-  }
-  return (h >>> 0).toString(16).padStart(8, "0");
-}
-
 /**
  * delta 判定键（内容哈希）：file+锚点+脱敏新旧文本。
  * 行号漂移不影响（同一文件插入新行后旧对仍可识别）；内容变化才重判。
@@ -217,7 +208,7 @@ export function judgePairKey(file: string, anchor: string, oldText: string, newT
     s
       .replace(/m_\d{13}_[0-9a-f]{8}/g, " ")
       .replace(/\s+/g, "");
-  return `${file}|${anchor}|${fnv1a(strip(oldText))}|${fnv1a(strip(newText))}`;
+  return `${file}|${anchor}|${fnv1aHex(strip(oldText))}|${fnv1aHex(strip(newText))}`;
 }
 
 // ── P1-6b 批准桶接线（T1·票 TICKETS-P1-6b-approval-gate-20261113.md）──

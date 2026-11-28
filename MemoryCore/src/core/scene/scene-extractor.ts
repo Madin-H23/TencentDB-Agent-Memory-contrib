@@ -16,6 +16,7 @@
  *   5. Parse LLM text output for out-of-band persona update signals
  */
 
+import { fnv1aHex } from "../../utils/fnv1a.js";
 import { CleanContextRunner } from "../../utils/clean-context-runner.js";
 import { CheckpointManager } from "../../utils/checkpoint.js";
 import { BackupManager } from "../../utils/backup.js";
@@ -1262,16 +1263,8 @@ export class SceneExtractor {
       }
       // 审查 R2 P1-1 修复：去重粒度从 date 升级为 **date+hash 签名**。
       // 原 date 集合去重会把「同日期不同内容」的段（LLM 旧日期写新段/头跨年复用）
-      // 整段跳过 archive 写但 mainAfter 照移 ⇒ 内容丢失。签名=fnv1a(段文本)：
+      // 整段跳过 archive 写但 mainAfter 照移 ⇒ 内容丢失。签名=fnv1aHex(段文本)：
       // 已存在签名的段 archive 已有同内容（main 移走不丢）；fresh 段才追加。
-      const fnv = (t: string): string => {
-        let hh = 0x811c9dc5;
-        for (let i = 0; i < t.length; i++) {
-          hh ^= t.charCodeAt(i);
-          hh = Math.imul(hh, 0x01000193);
-        }
-        return (hh >>> 0).toString(16).padStart(8, "0");
-      };
       const existingSigs = new Set<string>();
       {
         const exLines = archExisting.split("\n");
@@ -1284,7 +1277,7 @@ export class SceneExtractor {
           const en = k + 1 < exHeads.length ? exHeads[k + 1] : exLines.length;
           const seg = exLines.slice(st, en).join("\n");
           const dm = /^###[ \t]+(?:★[ \t]*)?(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}-\d{1,2})/.exec(exLines[st]);
-          existingSigs.add(`${dm ? dm[1] : ""}|${fnv(seg.trimEnd())}`);
+          existingSigs.add(`${dm ? dm[1] : ""}|${fnv1aHex(seg.trimEnd())}`);
         }
       }
       const freshSegs = plan.segments.filter((s) => !existingSigs.has(`${s.date}|${s.hash}`));
@@ -1400,7 +1393,7 @@ export class SceneExtractor {
    * [票 origin#31 两段式] 单文件事实段行级归档（Phase 5 内、supersedeFactFile 之后
    * ——读到 ⑥ 折叠后最新态，新标行一次 lag 周期后入档）。
    * shadow=只打 metric=l2_fact_archive 不写盘；on=摘行双写：archive 先行（行级签名
-   * fnv(行文本) 去重·防崩溃恢复重复追加）、main 后行；锚点守恒内建于 planFactSpill。
+   * fnv1aHex(行文本) 去重·防崩溃恢复重复追加）、main 后行；锚点守恒内建于 planFactSpill。
    */
   private async factArchiveFile(file: string): Promise<void> {
     const cfg = this.sceneFactArchive;

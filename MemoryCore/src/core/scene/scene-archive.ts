@@ -17,6 +17,7 @@
  */
 
 import { ANCHOR_RE } from "../../utils/supersede.js";
+import { fnv1aHex } from "../../utils/fnv1a.js";
 
 // ── 批次头识别（三形态·P1-1 审核补充） ─────────────────────
 // `### ★MM-DD HH:MMZ` / `### MM-DD …` / `### YYYY-MM-DD …`；二至四级标题中只认 2-3 级；
@@ -114,15 +115,6 @@ export interface ArchiveSegment {
   chars: number;
 }
 
-function fnv1a(s: string): string {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
-  }
-  return (h >>> 0).toString(16).padStart(8, "0");
-}
-
 /**
  * 选出活动段内可归档的旧批次段。
  * 约束：头与段体都在 `## 活动` 段内（跨界 fail-closed）；未来段跳过；
@@ -176,7 +168,7 @@ export function selectArchiveSegments(
       date: h.date,
       startLine: h.line,
       endLine,
-      hash: fnv1a((text).trimEnd()),
+      hash: fnv1aHex((text).trimEnd()),
       chars: text.length,
     });
   }

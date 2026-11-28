@@ -26,6 +26,7 @@
 
 import { ANCHOR_RE } from "../../utils/supersede.js";
 import { isSupersededLine } from "../../utils/supersede.js";
+import { fnv1aHex } from "../../utils/fnv1a.js";
 import { parseLineTime } from "./scene-supersede.js";
 import { V2_FACTS_HEADING } from "./scene-format-v2.js";
 
@@ -84,15 +85,6 @@ export function parseSceneFactArchiveConfig(raw: unknown): SceneFactArchiveConfi
 
 // ── 行选择 ─────────────────────────────────────────────────
 
-function fnv1a(s: string): string {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
-  }
-  return (h >>> 0).toString(16).padStart(8, "0");
-}
-
 export interface FactArchiveLine {
   /** 行号（0-based）。 */
   startLine: number;
@@ -143,7 +135,7 @@ export function selectFactArchiveLines(
     const line = lines[i]!;
     if (line.trim() === "") continue;
     if (isSupersededLine(line)) {
-      out.push({ startLine: i, kind: "superseded", ageDays: null, chars: line.length, hash: fnv1a(line.trimEnd()), text: line });
+      out.push({ startLine: i, kind: "superseded", ageDays: null, chars: line.length, hash: fnv1aHex(line.trimEnd()), text: line });
       continue;
     }
     const t = parseLineTime(line, nowMs);
@@ -156,7 +148,7 @@ export function selectFactArchiveLines(
       kind: "cold",
       ageDays: Math.floor(ageMs / DAY_MS),
       chars: line.length,
-      hash: fnv1a(line.trimEnd()),
+      hash: fnv1aHex(line.trimEnd()),
       text: line,
     });
   }

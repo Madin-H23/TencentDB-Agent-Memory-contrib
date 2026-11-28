@@ -30,6 +30,7 @@
 
 import type { GoldenBucket, GoldenFixture, GoldenPair } from "./golden-fixture.js";
 import type { L1SearchResult } from "../store/types.js";
+import { fnv1a32 } from "../../utils/fnv1a.js";
 
 export const GOLDEN_5CAND_SCHEMA = "m1-5cand/v1" as const;
 
@@ -97,23 +98,13 @@ export function placementRangeForBucket(bucket: GoldenBucket): [number, number] 
   return hit[1];
 }
 
-/** FNV-1a 32 位哈希（无依赖、跨平台确定）。 */
-function fnv1a(s: string): number {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
-  }
-  return h >>> 0;
-}
-
 /**
  * 注入落位名次：同 seed 同 pid 同 bucket → 同名次（确定性，票面验收项）。
  * 区间内均匀取模；调用方（build5CandPair）负责按池长 clamp。
  */
 export function placementRank(bucket: GoldenBucket, pid: string, seed: string): number {
   const [lo, hi] = placementRangeForBucket(bucket);
-  const h = fnv1a(`${seed}\u0000${pid}\u0000${bucket}`);
+  const h = fnv1a32(`${seed}\u0000${pid}\u0000${bucket}`);
   return lo + (h % (hi - lo + 1));
 }
 
