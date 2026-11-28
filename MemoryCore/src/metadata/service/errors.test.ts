@@ -57,7 +57,11 @@ describe("MetadataError：抽取后契约不变", () => {
         if (statSync(p).isDirectory()) { walk(p); continue; }
         if (!p.endsWith(".ts") || p.endsWith(".test.ts") || p.endsWith(".d.ts")) continue;
         const rel = norm(p).replace(norm(rootDir) + "/", "").replace(/\.ts$/, "");
-        const src = readFileSync(p, "utf8");
+        // 剥注释：文档注释里的 `import ... from "../x.js"` 文字不是真 import，
+        // 集成多批后曾被此类文字误判为运行时环（假阳性）。
+        const src = readFileSync(p, "utf8")
+          .replace(/\/\*[\s\S]*?\*\//g, "")
+          .replace(/\/\/[^\n]*/g, "");
         const deps = new Set<string>();
         for (const m of src.matchAll(/(import\s+[^;]*?from\s*|import\s*\()["'](\.[^"']+)["']/g)) {
           if (/^\s*import\s+type\b/.test(m[0])) continue;
