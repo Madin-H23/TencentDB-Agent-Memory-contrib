@@ -13,6 +13,7 @@ import path from "node:path";
 import YAML from "yaml";
 import { getEnv } from "../utils/env.js";
 import { setDefaultLlmConcurrency } from "../utils/llm-concurrency.js";
+import { obj, str, num, bool } from "../utils/config-access.js";
 import { parseConfig as parseMemoryConfig } from "../config.js";
 import type { MemoryTdaiConfig } from "../config.js";
 import type {
@@ -1296,11 +1297,6 @@ function envInt(key: string): number | undefined {
   return Number.isFinite(n) ? n : undefined;
 }
 
-function obj(c: Record<string, unknown>, key: string): Record<string, unknown> {
-  const v = c[key];
-  return v && typeof v === "object" && !Array.isArray(v) ? v as Record<string, unknown> : {};
-}
-
 /**
  * 来源 id 的合法形状：小写字母 / 数字 / 连字符（如 `tapd`、`jira`）。
  *
@@ -1314,23 +1310,8 @@ function isSafeTaskSourceId(id: string): boolean {
   return TASK_SOURCE_ID_PATTERN.test(id);
 }
 
-function str(src: Record<string, unknown>, key: string): string | undefined {
-  const v = src[key];
-  return typeof v === "string" && v.trim() ? v.trim() : undefined;
-}
-
-function num(src: Record<string, unknown>, key: string): number | undefined {
-  const v = src[key];
-  return typeof v === "number" && Number.isFinite(v) ? v : undefined;
-}
-
 function positiveQuotaLimit(value: number | undefined, fallback: number): number {
   return value !== undefined && value > 0 ? value : fallback;
-}
-
-function bool(src: Record<string, unknown>, key: string): boolean | undefined {
-  const v = src[key];
-  return typeof v === "boolean" ? v : undefined;
 }
 
 /**

@@ -12,6 +12,7 @@
 // ============================
 
 import type { LlmLayersOverride } from "./adapters/standalone/llm-runner.js";
+import { obj, str, num, bool } from "./utils/config-access.js";
 import { parseCredentialMaskConfig, type CredentialMaskConfig } from "./utils/credential-mask.js";
 import { parseRecallRankingConfig } from "./core/scene/recall-ranking.js";
 import { parseL2ReadDedupConfig, type L2ReadDedupConfig } from "./utils/read-dedup.js";
@@ -1051,17 +1052,6 @@ export function parseConfig(raw: Record<string, unknown> | undefined): MemoryTda
 // Helper functions
 // ============================
 
-/** Get sub-object by key, or empty object if missing. */
-function obj(c: Record<string, unknown>, key: string): Record<string, unknown> {
-  const v = c[key];
-  return v && typeof v === "object" && !Array.isArray(v) ? v as Record<string, unknown> : {};
-}
-
-function str(src: Record<string, unknown>, key: string): string | undefined {
-  const v = src[key];
-  return typeof v === "string" && v.trim() ? v.trim() : undefined;
-}
-
 function normalizePromptMode(value: string | undefined, fallback: MemoryPromptMode = "chat"): MemoryPromptMode {
   if (value === "code" || value === "chat") return value;
   return fallback;
@@ -1076,16 +1066,6 @@ function optStr(src: Record<string, unknown>, key: string): string | undefined {
 function resolveExactEnvReference(value: string): string {
   const match = value.match(/^\$\{([A-Za-z_][A-Za-z0-9_]*)\}$/);
   return match ? process.env[match[1]!] ?? "" : value;
-}
-
-function num(src: Record<string, unknown>, key: string): number | undefined {
-  const v = src[key];
-  return typeof v === "number" && Number.isFinite(v) ? v : undefined;
-}
-
-function bool(src: Record<string, unknown>, key: string): boolean | undefined {
-  const v = src[key];
-  return typeof v === "boolean" ? v : undefined;
 }
 
 function strArray(src: Record<string, unknown>, key: string): string[] | undefined {
