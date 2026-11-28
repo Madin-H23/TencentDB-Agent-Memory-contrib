@@ -94,6 +94,7 @@ import {
 } from "./v2-schemas.js";
 import { stripSceneNavigation } from "../core/scene/scene-navigation.js";
 import { buildProfileIsolationScope, buildProfileStableId, DEFAULT_PROFILE_SCOPE } from "../core/profile/profile-scope.js";
+import { formatLocalDate as formatLocalDateForJsonl } from "../utils/local-date.js";
 
 const TAG = "[tdai-gateway][v2]";
 const V2_PREFIX = "/v2";
@@ -2338,18 +2339,6 @@ export async function handlePipelineL1Trigger(
 // ============================
 // Helpers
 // ============================
-
-/**
- * Format a Date as YYYY-MM-DD in local timezone, matching the convention used by
- * v1 l0-recorder and l1-writer for daily JSONL shard names. Local copy to keep
- * v2-router self-contained (avoids exporting a util just for one call site).
- */
-function formatLocalDateForJsonl(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
 
 // ============================
 // Exported for testing

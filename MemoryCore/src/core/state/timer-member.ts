@@ -1,4 +1,5 @@
 import type { TaskPayload } from "./types.js";
+import { safeDecodeURIComponent } from "../../utils/safe-decode.js";
 
 export interface PipelineTimerMemberContext {
   teamId?: string;
@@ -13,14 +14,6 @@ export interface ParsedPipelineTimerMember extends PipelineTimerMemberContext {
 }
 
 const SCOPED_TIMER_PREFIX = "scope:";
-
-function safeDecodeURIComponent(value: string): string {
-  try {
-    return decodeURIComponent(value);
-  } catch {
-    return value;
-  }
-}
 
 function classifyTimerType(timerType: string): Pick<ParsedPipelineTimerMember, "taskType" | "priority"> {
   if (timerType.startsWith("L1")) return { taskType: "L1", priority: 0 };

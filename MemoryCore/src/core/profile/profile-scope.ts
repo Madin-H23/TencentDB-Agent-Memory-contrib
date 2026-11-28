@@ -21,6 +21,7 @@
 import { createHash } from "node:crypto";
 
 import type { ProfileFilter, ProfileRecord } from "../store/types.js";
+import { safeDecodeURIComponent } from "../../utils/safe-decode.js";
 
 export const DEFAULT_PROFILE_SCOPE = "global";
 
@@ -107,14 +108,6 @@ export function parseProfileIsolationScope(scope: string): ProfileIsolation | un
   if (values.team) return { teamId: values.team, agentId: values.agent, ...(sessionId ? { sessionId } : {}) };
   if (values.user) return { userId: values.user, agentId: values.agent, ...(sessionId ? { sessionId } : {}) };
   return undefined;
-}
-
-function safeDecodeURIComponent(value: string): string {
-  try {
-    return decodeURIComponent(value);
-  } catch {
-    return value;
-  }
 }
 
 /**

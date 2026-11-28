@@ -23,6 +23,7 @@ import type { StorageAdapter } from "../storage/adapter.js";
 import { StoragePaths } from "../storage/types.js";
 import type { Logger } from "../types.js";
 import { sanitizeUserAttribution } from "./attribution.js";
+import { formatLocalDate } from "../../utils/local-date.js";
 
 // ============================
 // Types
@@ -462,11 +463,4 @@ async function appendAuditSafe(
       `${TAG} audit append failed (L1/${entry.action} record=${entry.record_id}): ${err instanceof Error ? err.message : String(err)}`,
     );
   }
-}
-
-function formatLocalDate(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
 }
