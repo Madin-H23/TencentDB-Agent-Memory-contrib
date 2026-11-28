@@ -21,6 +21,8 @@
  */
 
 import { ANCHOR_RE, isSupersededLine } from "../../utils/supersede.js";
+import { textSimilarity } from "./text-similarity.js";
+export { textSimilarity } from "./text-similarity.js";
 
 const HEADING_RE = /^## /;
 const GIST_HEADING_RE = /^## 要点\s*$/;
@@ -50,24 +52,6 @@ export interface SupersedeOutcome {
   sparedNoDate: number;
   /** 同锚多重集 >1 但所有对照行均不合格（保护区/已标/跨档/非更新）而无可判的行数。 */
   sparedNoCandidate: number;
-}
-
-/** 行序二字 gram Jaccard 相似度（空白归一；任一方 <2 字符时退化为全等判定）。 */
-export function textSimilarity(a: string, b: string): number {
-  const x = a.replace(/\s+/g, "");
-  const y = b.replace(/\s+/g, "");
-  if (x === y) return 1;
-  if (x.length < 2 || y.length < 2) return 0;
-  const grams = (s: string): Set<string> => {
-    const m = new Set<string>();
-    for (let i = 0; i < s.length - 1; i++) m.add(s.slice(i, i + 2));
-    return m;
-  };
-  const gx = grams(x);
-  const gy = grams(y);
-  let inter = 0;
-  for (const g of gx) if (gy.has(g)) inter++;
-  return inter / (gx.size + gy.size - inter);
 }
 
 function stripAnchors(s: string): string {

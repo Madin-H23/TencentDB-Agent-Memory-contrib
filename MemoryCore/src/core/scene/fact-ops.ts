@@ -12,6 +12,7 @@
 
 import type { SupersedePair } from "./scene-supersede.js";
 import { fnv1aHex } from "../../utils/fnv1a.js";
+import { bareSimilarity } from "./text-similarity.js";
 export type FactOpKind = "add" | "update" | "delete" | "noop";
 
 export interface FactOp {
@@ -95,24 +96,6 @@ export interface CandidatePair {
   incomingAnchor?: string;
   existingAnchor?: string;
   similarity: number;
-}
-
-/** 无锚版文本相似度（与 scene-supersede 同口径：空白归一 + 二字 gram Jaccard）。 */
-function bareSimilarity(a: string, b: string): number {
-  const x = a.replace(/\s+/g, "");
-  const y = b.replace(/\s+/g, "");
-  if (x === y) return 1;
-  if (x.length < 2 || y.length < 2) return 0;
-  const grams = (s: string): Set<string> => {
-    const m = new Set<string>();
-    for (let i = 0; i < s.length - 1; i++) m.add(s.slice(i, i + 2));
-    return m;
-  };
-  const gx = grams(x);
-  const gy = grams(y);
-  let inter = 0;
-  for (const g of gx) if (gy.has(g)) inter++;
-  return inter / (gx.size + gy.size - inter);
 }
 
 export function pairCandidatesBySimilarity(
