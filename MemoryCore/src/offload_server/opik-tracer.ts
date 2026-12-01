@@ -4,6 +4,8 @@
  * Configuration is read from environment variables (no OpenClaw plugin config).
  */
 
+import { extractLayerTag, durationBucketTag, formatDuration } from "../utils/opik-format.js";
+
 // Opik client types (minimal shape to avoid hard dependency)
 interface OpikClient {
   trace(params: Record<string, unknown>): OpikTrace;
@@ -24,29 +26,6 @@ interface OpikSpan {
 let client: OpikClient | null = null;
 let tracerEnabled = false;
 let tracerInitTried = false;
-
-// ─── Helpers ─────────────────────────────────────────────────────────────────
-
-function extractLayerTag(stage: string): string {
-  const match = stage.match(/^(L\d+(?:\.\d+)?)/i);
-  if (!match) return "Lx-unknown";
-  return match[1].toUpperCase();
-}
-
-function durationBucketTag(ms: number): string {
-  if (typeof ms !== "number" || ms < 0) return "duration:unknown";
-  if (ms < 1000) return "duration:<1s";
-  if (ms < 5000) return "duration:1-5s";
-  if (ms < 15000) return "duration:5-15s";
-  if (ms < 30000) return "duration:15-30s";
-  return "duration:>30s";
-}
-
-function formatDuration(ms: number): string {
-  if (typeof ms !== "number" || ms < 0) return "?";
-  if (ms < 1000) return `${Math.round(ms)}ms`;
-  return `${(ms / 1000).toFixed(2)}s`;
-}
 
 // ─── Logger Interface ────────────────────────────────────────────────────────
 

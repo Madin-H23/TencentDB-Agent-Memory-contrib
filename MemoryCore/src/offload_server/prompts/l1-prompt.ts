@@ -2,6 +2,7 @@
  * L1 Summarization Prompt — converts ToolPairs into OffloadEntry summaries.
  */
 import type { ToolPair } from "../types.js";
+import { stringifyValue as stringify, truncateText as truncate } from "../../utils/prompt-format.js";
 
 const PARAMS_MAX_LEN = 500;
 const RESULT_MAX_LEN = 2000;
@@ -63,19 +64,4 @@ export function buildL1UserPrompt(
 
   parts.push("Summarize each pair into the JSON array format described.");
   return parts.join("\n");
-}
-
-function stringify(value: unknown): string {
-  if (value == null) return "";
-  if (typeof value === "string") return value;
-  try {
-    return JSON.stringify(value);
-  } catch {
-    return String(value);
-  }
-}
-
-function truncate(s: string, maxLen: number): string {
-  if (s.length <= maxLen) return s;
-  return s.slice(0, maxLen) + "...";
 }

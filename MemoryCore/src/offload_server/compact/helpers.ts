@@ -74,6 +74,7 @@
  * ═══════════════════════════════════════════════════════════════════════════
  */
 import type { OffloadEntry } from "../types.js";
+import { countCjkChars } from "../../utils/cjk.js";
 
 // ─── Message type aliases ────────────────────────────────────────────────────
 
@@ -228,24 +229,6 @@ export function buildOffloadMap(entries: OffloadEntry[]): Map<string, OffloadEnt
 }
 
 // ─── Token Estimation ────────────────────────────────────────────────────────
-
-/**
- * Count CJK characters (CJK Unified Ideographs + Extension A + Compatibility).
- */
-function countCjkChars(text: string): number {
-  let n = 0;
-  for (const ch of text) {
-    const c = ch.codePointAt(0)!;
-    if (
-      (c >= 0x4e00 && c <= 0x9fff) ||
-      (c >= 0x3400 && c <= 0x4dbf) ||
-      (c >= 0xf900 && c <= 0xfaff)
-    ) {
-      n++;
-    }
-  }
-  return n;
-}
 
 /**
  * Estimate tokens for a text string using CJK-aware heuristic.

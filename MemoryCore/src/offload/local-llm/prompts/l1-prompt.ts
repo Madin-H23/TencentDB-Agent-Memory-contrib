@@ -4,6 +4,8 @@
  * Converts tool call/result pairs into high-density JSON summaries.
  */
 
+import { stringifyValue as stringify, truncateText as truncate } from "../../../utils/prompt-format.js";
+
 // ─── System Prompt ───────────────────────────────────────────────────────────
 
 export const L1_SYSTEM_PROMPT = `你是一个专为 AI 编码助手提供支持的"工具结果摘要器"。你的核心任务是深度理解当前的对话上下文，并将繁杂的工具调用与执行结果（一对toolcall和tool result整合成一条summary输出），提炼为高信息密度的 JSON 数组。
@@ -78,21 +80,4 @@ export function buildL1UserPrompt(recentMessages: string, pairs: L1ToolPair[]): 
 
   parts.push("Summarize each pair into the JSON array format described.");
   return parts.join("\n");
-}
-
-// ─── Helpers ─────────────────────────────────────────────────────────────────
-
-function stringify(value: unknown): string {
-  if (value == null) return "";
-  if (typeof value === "string") return value;
-  try {
-    return JSON.stringify(value);
-  } catch {
-    return String(value);
-  }
-}
-
-function truncate(s: string, maxLen: number): string {
-  if (s.length <= maxLen) return s;
-  return s.slice(0, maxLen) + "...";
 }

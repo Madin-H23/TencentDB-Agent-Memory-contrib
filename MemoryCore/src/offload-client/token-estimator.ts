@@ -10,6 +10,7 @@
  * totalTokens, but with tiktoken the drift should be minimal.
  */
 import { getEncoding, type Tiktoken } from "js-tiktoken";
+import { countCjkChars } from "../utils/cjk.js";
 
 // ─── Tiktoken Encoder (lazy singleton) ──────────────────────────────────────
 
@@ -203,21 +204,6 @@ export function estimateAllTokens(
 }
 
 // ─── Heuristic fallback ─────────────────────────────────────────────────────
-
-function countCjkChars(text: string): number {
-  let n = 0;
-  for (const ch of text) {
-    const c = ch.codePointAt(0)!;
-    if (
-      (c >= 0x4e00 && c <= 0x9fff) ||
-      (c >= 0x3400 && c <= 0x4dbf) ||
-      (c >= 0xf900 && c <= 0xfaff)
-    ) {
-      n++;
-    }
-  }
-  return n;
-}
 
 function heuristicTokens(text: string): number {
   if (!text) return 0;
