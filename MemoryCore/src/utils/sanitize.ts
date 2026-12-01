@@ -3,6 +3,8 @@
  * Removes injected tags, gateway metadata, media noise, etc.
  */
 
+import { STRIP_PATTERNS, ESCAPE_TAG_PATTERN } from "./memory-tags.js";
+
 /**
  * Clean text for the memory pipeline: remove injected tags, metadata,
  * timestamps, media markers and base64 image data.
@@ -13,10 +15,10 @@ export function sanitizeText(text: string): string {
   let cleaned = text;
 
   // Remove injected memory context tags (prevent feedback loops)
-  cleaned = cleaned.replace(/<relevant-memories>[\s\S]*?<\/relevant-memories>/g, "");
-  cleaned = cleaned.replace(/<user-persona>[\s\S]*?<\/user-persona>/g, "");
-  cleaned = cleaned.replace(/<relevant-scenes>[\s\S]*?<\/relevant-scenes>/g, "");
-  cleaned = cleaned.replace(/<scene-navigation>[\s\S]*?<\/scene-navigation>/g, "");
+  // 标签名与正则来自单一权威名表（memory-tags.ts）；顺序/大小写敏感与原实现一致。
+  for (const { re } of STRIP_PATTERNS) {
+    cleaned = cleaned.replace(re, "");
+  }
 
   // Remove offload-injected task context blocks (MMD mermaid diagrams)
   cleaned = cleaned.replace(/<current_task_context>[\s\S]*?<\/current_task_context>/g, "");
@@ -287,9 +289,9 @@ export function pickRecentUnique(texts: string[], max: number): string[] {
  */
 export function escapeXmlTags(text: string): string {
   // Escape closing tags that match our injection section boundaries
-  return text.replace(
-    /<\/?(?:user-persona|relevant-memories|scene-navigation|relevant-scenes|memory-tools-guide|system|assistant)>/gi,
-    (match) => match.replace(/</g, "&lt;").replace(/>/g, "&gt;"),
+  // 正则由 memory-tags.ts 的权威名表构造（source/flags 与历史字面量逐字节相同）。
+  return text.replace(ESCAPE_TAG_PATTERN, (match) =>
+    match.replace(/</g, "&lt;").replace(/>/g, "&gt;"),
   );
 }
 
